@@ -61,13 +61,7 @@ public class GatewaySecurityConfig {
                 return http
                                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
 
-                                .authorizeExchange(auth -> auth
-
-                                                .pathMatchers(
-                                                                HttpMethod.POST,
-                                                                "/api/auth/login")
-                                                .permitAll()
-
+                                .authorizeExchange(auth -> authenticated
                                                 .pathMatchers(
                                                                 "/swagger-ui.html",
                                                                 "/swagger-ui/**",
@@ -80,14 +74,11 @@ public class GatewaySecurityConfig {
                                                                 HttpMethod.GET,
                                                                 "/actuator/health")
                                                 .permitAll()
-
-                                                // Banking APIs currently require ADMIN.
                                                 .pathMatchers(
                                                                 "/api/customers/**",
                                                                 "/api/accounts/**")
                                                 .authenticated()
-                                                .pathMatchers("/api/auth/users/**").authenticated()
-                                                .pathMatchers(
+						.pathMatchers(
                                                                 HttpMethod.POST,
                                                                 "/api/chat")
                                                 .authenticated()
