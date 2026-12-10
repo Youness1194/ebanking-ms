@@ -1,0 +1,165 @@
+{
+	"realm": "ebanking",
+	"enabled": true,
+	"accessTokenLifespan": 900,
+	"roles": {
+		"realm": [
+			{
+				"name": "ADMIN"
+			},
+			{
+				"name": "CUSTOMER"
+			},
+			{
+				"name": "ADVISOR"
+			}
+		]
+	},
+	"clients": [
+		{
+			"clientId": "ebanking-angular",
+			"publicClient": true,
+			"standardFlowEnabled": true,
+			"directAccessGrantsEnabled": false,
+			"redirectUris": [
+				"http://localhost:4200/*"
+			],
+			"webOrigins": [
+				"http://localhost:4200"
+			],
+			"attributes": {
+				"pkce.code.challenge.method": "S256",
+				"post.logout.redirect.uris": "http://localhost:4200/*"
+			},
+			"protocolMappers": [
+				{
+					"name": "roles",
+					"protocol": "openid-connect",
+					"protocolMapper": "oidc-usermodel-realm-role-mapper",
+					"config": {
+						"access.token.claim": "true",
+						"claim.name": "roles",
+						"multivalued": "true",
+						"jsonType.label": "String"
+					}
+				},
+				{
+					"name": "customerId",
+					"protocol": "openid-connect",
+					"protocolMapper": "oidc-usermodel-attribute-mapper",
+					"config": {
+						"access.token.claim": "true",
+						"user.attribute": "customerId",
+						"claim.name": "customerId",
+						"jsonType.label": "long"
+					}
+				},
+				{
+					"name": "audience",
+					"protocol": "openid-connect",
+					"protocolMapper": "oidc-audience-mapper",
+					"config": {
+						"access.token.claim": "true",
+						"included.custom.audience": "ebanking-api"
+					}
+				}
+			]
+		}
+	],
+	"users": [
+		{
+			"username": "admin",
+			"enabled": true,
+			"email": "admin@example.test",
+			"emailVerified": true,
+			"firstName": "Admin",
+			"lastName": "Demo",
+			"realmRoles": [
+				"ADMIN"
+			],
+			"credentials": [
+				{
+					"type": "password",
+					"value": "${DEMO_PASSWORD}",
+					"temporary": false
+				}
+			]
+		},
+		{
+			"username": "advisor",
+			"enabled": true,
+			"email": "advisor@example.test",
+			"emailVerified": true,
+			"firstName": "Advisor",
+			"lastName": "Demo",
+			"realmRoles": [
+				"ADVISOR"
+			],
+			"credentials": [
+				{
+					"type": "password",
+					"value": "${DEMO_PASSWORD}",
+					"temporary": false
+				}
+			]
+		},
+		{
+			"username": "client1",
+			"enabled": true,
+			"email": "client1@example.test",
+			"emailVerified": true,
+			"firstName": "Client1",
+			"lastName": "Demo",
+			"realmRoles": [
+				"CUSTOMER"
+			],
+			"credentials": [
+				{
+					"type": "password",
+					"value": "${DEMO_PASSWORD}",
+					"temporary": false
+				}
+			],
+			"attributes": {
+				"customerId": [
+					"1"
+				]
+			}
+		},
+		{
+			"username": "client2",
+			"enabled": true,
+			"email": "client2@example.test",
+			"emailVerified": true,
+			"firstName": "Client2",
+			"lastName": "Demo",
+			"realmRoles": [
+				"CUSTOMER"
+			],
+			"credentials": [
+				{
+					"type": "password",
+					"value": "${DEMO_PASSWORD}",
+					"temporary": false
+				}
+			],
+			"attributes": {
+				"customerId": [
+					"2"
+				]
+			}
+		}
+	],
+	"components": {
+		"org.keycloak.userprofile.UserProfileProvider": [
+			{
+				"providerId": "declarative-user-profile",
+				"config": {
+					"kc.user.profile.config": [
+						"{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"customerId\", \"displayName\": \"Customer ID\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false, \"validations\": {\"integer\": {\"min\": 1}}}]}"
+					]
+				}
+			}
+		]
+	}
+}
