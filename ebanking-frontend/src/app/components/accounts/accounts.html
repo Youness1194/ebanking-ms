@@ -284,7 +284,9 @@
               <label class="form-label">Operation Type</label>
               <select class="form-select" formControlName="operationType">
                 <option value="DEBIT">Debit (Withdrawal)</option>
-                <option value="CREDIT">Credit (Deposit)</option>
+                @if (isAdmin()) {
++                  <option value="CREDIT">Credit (Deposit)</option>
++                }
                 <option value="TRANSFER">Transfer</option>
               </select>
             </div>

@@ -61,7 +61,7 @@ public class GatewaySecurityConfig {
                 return http
                                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
 
-                                .authorizeExchange(auth -> authenticated
+                                .authorizeExchange(auth -> auth
                                                 .pathMatchers(
                                                                 "/swagger-ui.html",
                                                                 "/swagger-ui/**",

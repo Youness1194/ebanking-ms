@@ -63,7 +63,7 @@ public class BankAccountRestController {
         return service.createSavingAccount(request);
     }
 
-    @PreAuthorize("@accountAccess.ownsAccount(#id, authentication)")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{id}/credit")
     public AccountDTO credit(
             @PathVariable String id,
