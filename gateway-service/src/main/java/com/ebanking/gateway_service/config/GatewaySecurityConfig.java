@@ -5,8 +5,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.reactive.CorsConfigurationSource;
+import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
 import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.jwt.*;
@@ -14,6 +19,7 @@ import org.springframework.security.oauth2.server.resource.authentication.*;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -46,6 +52,30 @@ public class GatewaySecurityConfig {
         }
 
         @Bean
+        CorsConfigurationSource corsConfigurationSource(
+                        @Value("${app.cors.allowed-origins:http://localhost:*}") String allowedOrigins) {
+
+                CorsConfiguration config = new CorsConfiguration();
+
+                config.setAllowedOriginPatterns(
+                                Arrays.stream(allowedOrigins.split(","))
+                                                .map(String::trim)
+                                                .filter(origin -> !origin.isEmpty())
+                                                .toList());
+                config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+                config.setAllowedHeaders(List.of("*"));
+                config.setExposedHeaders(List.of("Authorization"));
+                config.setAllowCredentials(true);
+                config.setMaxAge(3600L);
+
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
+                source.registerCorsConfiguration("/**", config);
+
+                return source;
+        }
+
+        @Bean
         SecurityWebFilterChain securityWebFilterChain(
                         ServerHttpSecurity http) {
 
@@ -60,8 +90,11 @@ public class GatewaySecurityConfig {
 
                 return http
                                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                                .cors(Customizer.withDefaults())
 
                                 .authorizeExchange(auth -> auth
+                                                .pathMatchers(HttpMethod.OPTIONS, "/**")
+                                                .permitAll()
                                                 .pathMatchers(
                                                                 "/swagger-ui.html",
                                                                 "/swagger-ui/**",
