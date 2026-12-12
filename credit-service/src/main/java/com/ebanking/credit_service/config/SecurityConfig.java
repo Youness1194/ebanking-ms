@@ -80,6 +80,12 @@ public class SecurityConfig {
                                                                 "/swagger-ui.html")
                                                 .permitAll()
 
+                                                // MCP: only the Discord bot's service token (role BOT)
+                                                .requestMatchers("/mcp", "/mcp/**")
+                                                .hasRole("BOT")
+
+                                                .requestMatchers(HttpMethod.POST, "/api/credits/discord/link-code")
+                                                .hasRole("CUSTOMER")
                                                 .requestMatchers(HttpMethod.POST, "/api/credits")
                                                 .hasRole("CUSTOMER")
                                                 .requestMatchers(HttpMethod.GET, "/api/credits/me")

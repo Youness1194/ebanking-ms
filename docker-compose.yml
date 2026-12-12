@@ -22,6 +22,7 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KC_HOSTNAME: http://localhost:8180
       DEMO_PASSWORD: ${DEMO_PASSWORD}
+      BOT_CLIENT_SECRET: ${BOT_CLIENT_SECRET}
     ports: ["8180:8080"]
     volumes:
       - ./keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro

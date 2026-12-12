@@ -61,6 +61,18 @@
   </div>
 </div>
 
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-dark text-white"><i class="bi bi-discord me-2"></i>Discord</div>
+  <div class="card-body d-flex align-items-center gap-3">
+    <button type="button" class="btn btn-outline-primary" (click)="linkDiscord()">Get a link code</button>
+    @if (discordCode()) {
+      <span>In Discord, type <code>/link code:{{ discordCode() }}</code> (valid 10 minutes).</span>
+    } @else {
+      <span class="text-muted">Link your Discord account to submit and follow requests with /credit and /status.</span>
+    }
+  </div>
+</div>
+
 <div class="card shadow-sm">
   <div class="card-header bg-dark text-white"><i class="bi bi-list-ul me-2"></i>My requests</div>
   <div class="table-responsive">

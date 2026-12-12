@@ -58,21 +58,19 @@ public class DiscordBotManager {
                     "Discord bot is not a member of guild " + guildId);
         }
 
-        guild.upsertCommand(
-                Commands.slash(
-                        "ask",
-                        "Ask the eBanking AI assistant a question")
-                        .addOption(
-                                OptionType.STRING,
-                                "question",
-                                "Your banking question",
-                                true))
+        guild.updateCommands().addCommands(
+                Commands.slash("ask", "Ask the eBanking AI assistant a question")
+                        .addOption(OptionType.STRING, "question", "Your banking question", true),
+                Commands.slash("link", "Link this Discord account to your bank profile")
+                        .addOption(OptionType.STRING, "code", "The code shown on the Credit page of the web app", true),
+                Commands.slash("credit", "Submit a credit request")
+                        .addOption(OptionType.NUMBER, "amount", "Amount requested", true)
+                        .addOption(OptionType.INTEGER, "months", "Duration in months (1 to 360)", true),
+                Commands.slash("status", "Show the status of your credit requests"))
                 .queue(
-                        command -> System.out.println(
-                                "Discord /ask command registered"),
+                        commands -> System.out.println("Discord commands registered: " + commands.size()),
                         error -> System.err.println(
-                                "Discord command registration failed: "
-                                        + error.getMessage()));
+                                "Discord command registration failed: " + error.getMessage()));
 
         System.out.println(
                 "Discord bot connected: "

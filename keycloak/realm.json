@@ -12,6 +12,9 @@
 			},
 			{
 				"name": "ADVISOR"
+			},
+			{
+				"name": "BOT"
 			}
 		]
 	},
@@ -52,6 +55,38 @@
 						"user.attribute": "customerId",
 						"claim.name": "customerId",
 						"jsonType.label": "long"
+					}
+				},
+				{
+					"name": "audience",
+					"protocol": "openid-connect",
+					"protocolMapper": "oidc-audience-mapper",
+					"config": {
+						"access.token.claim": "true",
+						"included.custom.audience": "ebanking-api"
+					}
+				}
+			]
+		},
+		{
+			"clientId": "ebanking-bot",
+			"name": "Discord bot",
+			"enabled": true,
+			"publicClient": false,
+			"secret": "${BOT_CLIENT_SECRET}",
+			"standardFlowEnabled": false,
+			"directAccessGrantsEnabled": false,
+			"serviceAccountsEnabled": true,
+			"protocolMappers": [
+				{
+					"name": "roles",
+					"protocol": "openid-connect",
+					"protocolMapper": "oidc-usermodel-realm-role-mapper",
+					"config": {
+						"access.token.claim": "true",
+						"claim.name": "roles",
+						"multivalued": "true",
+						"jsonType.label": "String"
 					}
 				},
 				{
@@ -148,6 +183,14 @@
 					"2"
 				]
 			}
+		},
+		{
+			"username": "service-account-ebanking-bot",
+			"enabled": true,
+			"serviceAccountClientId": "ebanking-bot",
+			"realmRoles": [
+				"BOT"
+			]
 		}
 	],
 	"components": {

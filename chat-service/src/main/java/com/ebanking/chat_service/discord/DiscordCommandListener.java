@@ -21,23 +21,22 @@ import java.util.concurrent.Executors;
 public class DiscordCommandListener extends ListenerAdapter {
 
     private final ChatService chatService;
+    private final CreditMcpClient credits;
     private final String guildId;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     public DiscordCommandListener(
             ChatService chatService,
+            CreditMcpClient credits,
             @Value("${app.discord.guild-id}") String guildId) {
         this.chatService = chatService;
+        this.credits = credits;
         this.guildId = guildId;
     }
 
     @Override
     public void onSlashCommandInteraction(
             SlashCommandInteractionEvent event) {
-        if (!event.getName().equals("ask")) {
-            return;
-        }
-
         if (event.getGuild() == null ||
                 !event.getGuild().getId().equals(guildId)) {
             event.reply(
@@ -45,6 +44,36 @@ public class DiscordCommandListener extends ListenerAdapter {
             return;
         }
 
+        switch (event.getName()) {
+            case "ask" -> ask(event);
+            case "link" -> bank(event, () -> credits.link(
+                    event.getUser().getId(), event.getOption("code", OptionMapping::getAsString)));
+            case "credit" -> bank(event, () -> credits.submit(
+                    event.getUser().getId(),
+                    event.getOption("amount", OptionMapping::getAsDouble),
+                    event.getOption("months", OptionMapping::getAsInt)));
+            case "status" -> bank(event, () -> credits.status(event.getUser().getId()));
+            default -> {
+            }
+        }
+    }
+
+    // /link, /credit and /status: run an MCP call off the Discord thread and show its text, only to the user.
+    private void bank(SlashCommandInteractionEvent event, java.util.function.Supplier<String> call) {
+        event.deferReply(true).queue(hook -> executor.execute(() -> {
+            String reply;
+            try {
+                reply = call.get();
+            } catch (Exception ex) {
+                reply = "The banking service is unavailable. Please try again later.";
+            }
+            hook.editOriginal(reply)
+                    .setAllowedMentions(Collections.emptyList())
+                    .queue();
+        }));
+    }
+
+    private void ask(SlashCommandInteractionEvent event) {
         String question = event.getOption(
                 "question",
                 OptionMapping::getAsString);

@@ -17,6 +17,10 @@ export class CreditService {
     return this.http.post<CreditRequest>(this.apiUrl, request);
   }
 
+  discordLinkCode(): Observable<{ code: string }> {
+    return this.http.post<{ code: string }>(`${this.apiUrl}/discord/link-code`, {});
+  }
+
   getMine(): Observable<CreditRequest[]> {
     return this.http.get<CreditRequest[]>(`${this.apiUrl}/me`);
   }

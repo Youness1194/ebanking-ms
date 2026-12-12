@@ -4,6 +4,7 @@ import com.ebanking.credit_service.dtos.*;
 import com.ebanking.credit_service.entities.CreditRequest.Channel;
 import com.ebanking.credit_service.entities.CreditRequest.Status;
 import com.ebanking.credit_service.services.CreditService;
+import com.ebanking.credit_service.services.DiscordLinkService;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -24,9 +25,11 @@ import java.util.List;
 public class CreditRestController {
 
     private final CreditService service;
+    private final DiscordLinkService discord;
 
-    public CreditRestController(CreditService service) {
+    public CreditRestController(CreditService service, DiscordLinkService discord) {
         this.service = service;
+        this.discord = discord;
     }
 
     @PostMapping
@@ -34,6 +37,15 @@ public class CreditRestController {
     public CreditRequestDTO submit(@Valid @RequestBody CreateCreditRequest body, @AuthenticationPrincipal Jwt jwt) {
         // The client comes from the token, never from the request body.
         return service.submit(customerId(jwt), body.amount(), body.durationMonths(), Channel.WEB);
+    }
+
+    // The client proves who they are with the web login, then types this code in Discord.
+    @PostMapping("/discord/link-code")
+    public DiscordCode discordLinkCode(@AuthenticationPrincipal Jwt jwt) {
+        return new DiscordCode(discord.createCode(customerId(jwt)));
+    }
+
+    public record DiscordCode(String code) {
     }
 
     @GetMapping("/me")

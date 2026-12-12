@@ -5,7 +5,7 @@ export interface CreditRequest {
   customerId: number;
   amount: number;
   durationMonths: number;
-  channel: 'WEB' | 'TELEGRAM';
+  channel: 'WEB' | 'DISCORD';
   status: CreditStatus;
   createdAt: string;
   decidedAt: string | null;

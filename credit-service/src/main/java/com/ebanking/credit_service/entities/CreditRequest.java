@@ -12,7 +12,7 @@ public class CreditRequest {
 
     public enum Status { PENDING, APPROVED, REJECTED }
 
-    public enum Channel { WEB, TELEGRAM }
+    public enum Channel { WEB, DISCORD }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

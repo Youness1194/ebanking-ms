@@ -21,6 +21,7 @@ export class MyCredits implements OnInit {
   errorMessage = signal('');
   successMessage = signal('');
   submitting = signal(false);
+  discordCode = signal('');
 
   form = new FormGroup({
     amount: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
@@ -68,6 +69,13 @@ export class MyCredits implements OnInit {
         this.errorMessage.set(err.error?.detail ?? 'Failed to submit the request');
         this.submitting.set(false);
       },
+    });
+  }
+
+  linkDiscord() {
+    this.creditService.discordLinkCode().subscribe({
+      next: (res) => this.discordCode.set(res.code),
+      error: () => this.errorMessage.set('Could not create a Discord code'),
     });
   }
 
