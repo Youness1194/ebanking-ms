@@ -100,7 +100,8 @@ public class GatewaySecurityConfig {
                                                                 "/swagger-ui/**",
                                                                 "/v3/api-docs/**",
                                                                 "/docs/customer/**",
-                                                                "/docs/account/**")
+                                                                "/docs/account/**",
+                                                                "/docs/credit/**")
                                                 .permitAll()
 
                                                 .pathMatchers(
@@ -109,7 +110,8 @@ public class GatewaySecurityConfig {
                                                 .permitAll()
                                                 .pathMatchers(
                                                                 "/api/customers/**",
-                                                                "/api/accounts/**")
+                                                                "/api/accounts/**",
+                                                                "/api/credits/**")
                                                 .authenticated()
 						.pathMatchers(
                                                                 HttpMethod.POST,

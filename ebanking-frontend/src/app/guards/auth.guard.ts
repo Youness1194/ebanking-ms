@@ -7,7 +7,21 @@ export const adminGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  return authService.isAdmin() || router.createUrlTree(['/accounts']);
+  return authService.isAdmin() || router.createUrlTree(['/']);
+};
+
+export const advisorGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  return authService.isAdvisor() || router.createUrlTree(['/']);
+};
+
+export const customerGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  return authService.isCustomer() || router.createUrlTree(['/']);
 };
 
 export const homeGuard: CanActivateFn = () => {

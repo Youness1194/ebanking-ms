@@ -1,0 +1,82 @@
+<h2 class="mb-4"><i class="bi bi-cash-coin me-2"></i>Credit requests</h2>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage() }}
+    <button type="button" class="btn-close" (click)="errorMessage.set('')"></button>
+  </div>
+}
+
+@if (successMessage()) {
+  <div class="alert alert-success alert-dismissible">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage() }}
+    <button type="button" class="btn-close" (click)="successMessage.set('')"></button>
+  </div>
+}
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-dark text-white"><i class="bi bi-plus-circle me-2"></i>New request</div>
+  <div class="card-body">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="row g-3">
+      <div class="col-md-5">
+        <label class="form-label" for="amount">Amount (MAD)</label>
+        <input
+          id="amount"
+          type="number"
+          class="form-control"
+          formControlName="amount"
+          [class.is-invalid]="form.controls.amount.invalid && form.controls.amount.touched"
+        />
+        <div class="invalid-feedback">Enter an amount of at least 1.</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="durationMonths">Duration (months)</label>
+        <input
+          id="durationMonths"
+          type="number"
+          class="form-control"
+          formControlName="durationMonths"
+          [class.is-invalid]="form.controls.durationMonths.invalid && form.controls.durationMonths.touched"
+        />
+        <div class="invalid-feedback">Between 1 and 360 months.</div>
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100" [disabled]="submitting()">Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-dark text-white"><i class="bi bi-list-ul me-2"></i>My requests</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Amount</th>
+          <th>Months</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Advisor's reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (credit of credits(); track credit.reference) {
+          <tr>
+            <td>{{ credit.reference }}</td>
+            <td>{{ credit.amount | number: '1.2-2' }}</td>
+            <td>{{ credit.durationMonths }}</td>
+            <td>{{ credit.createdAt | date: 'short' }}</td>
+            <td><span class="badge" [ngClass]="badge(credit.status)">{{ credit.status }}</span></td>
+            <td>{{ credit.reason ?? '-' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">No credit request yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

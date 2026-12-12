@@ -21,10 +21,26 @@
           </li>
         }
 
-        @if (authService.isLoggedIn()) {
+        @if (authService.isAdmin() || authService.isCustomer()) {
           <li class="nav-iem">
             <a class="nav-link" routerLink="/accounts" routerLinkActive="active">
               <i class="bi bi-credit-card me-1"></i>Accounts
+            </a>
+          </li>
+        }
+
+        @if (authService.isCustomer()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/credits" routerLinkActive="active">
+              <i class="bi bi-cash-coin me-1"></i>Credit
+            </a>
+          </li>
+        }
+
+        @if (authService.isAdvisor()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/advisor/credits" routerLinkActive="active">
+              <i class="bi bi-clipboard-check me-1"></i>Credit requests
             </a>
           </li>
         }

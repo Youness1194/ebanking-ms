@@ -1,0 +1,121 @@
+<h2 class="mb-4"><i class="bi bi-clipboard-check me-2"></i>Credit requests</h2>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage() }}
+    <button type="button" class="btn-close" (click)="errorMessage.set('')"></button>
+  </div>
+}
+
+<div class="row g-3 mb-3 align-items-end">
+  <div class="col-md-3">
+    <label class="form-label" for="from">Submitted from</label>
+    <input id="from" type="date" class="form-control" [formControl]="from" (change)="reload()" />
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="to">Submitted until</label>
+    <input id="to" type="date" class="form-control" [formControl]="to" (change)="reload()" />
+  </div>
+</div>
+
+@if (stats(); as s) {
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card text-center shadow-sm"><div class="card-body">
+        <div class="fs-2" data-testid="stat-pending">{{ s.pending }}</div><div class="text-muted">Pending</div>
+      </div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center shadow-sm"><div class="card-body">
+        <div class="fs-2 text-success" data-testid="stat-approved">{{ s.approved }}</div><div class="text-muted">Approved</div>
+      </div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center shadow-sm"><div class="card-body">
+        <div class="fs-2 text-danger" data-testid="stat-rejected">{{ s.rejected }}</div><div class="text-muted">Rejected</div>
+      </div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center shadow-sm"><div class="card-body">
+        <div class="fs-2" data-testid="stat-delay">
+          {{ s.averageDecisionHours === null ? '-' : (s.averageDecisionHours | number: '1.1-1') + ' h' }}
+        </div>
+        <div class="text-muted">Average decision time</div>
+      </div></div>
+    </div>
+  </div>
+}
+
+<div class="card shadow-sm">
+  <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-list-ul me-2"></i>Requests</span>
+    <select class="form-select form-select-sm w-auto" [formControl]="statusFilter" (change)="reload()">
+      <option value="">All</option>
+      <option value="PENDING">Pending</option>
+      <option value="APPROVED">Approved</option>
+      <option value="REJECTED">Rejected</option>
+    </select>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Customer</th>
+          <th>Amount</th>
+          <th>Months</th>
+          <th>Channel</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (credit of credits(); track credit.reference) {
+          <tr>
+            <td>{{ credit.reference }}</td>
+            <td>#{{ credit.customerId }}</td>
+            <td>{{ credit.amount | number: '1.2-2' }}</td>
+            <td>{{ credit.durationMonths }}</td>
+            <td>{{ credit.channel }}</td>
+            <td>{{ credit.createdAt | date: 'short' }}</td>
+            <td><span class="badge" [ngClass]="badge(credit.status)">{{ credit.status }}</span></td>
+            <td class="text-end">
+              @if (credit.status === 'PENDING') {
+                <button class="btn btn-sm btn-outline-primary" (click)="open(credit)">Review</button>
+              } @else {
+                <span class="text-muted small">{{ credit.decidedBy }}: {{ credit.reason }}</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">No credit request.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (selected(); as credit) {
+  <div class="card shadow-sm mt-4 border-primary">
+    <div class="card-header">
+      Decide {{ credit.reference }}: {{ credit.amount | number: '1.2-2' }} MAD over
+      {{ credit.durationMonths }} months, customer #{{ credit.customerId }}
+    </div>
+    <div class="card-body">
+      <label class="form-label" for="reason">Reason (required)</label>
+      <textarea
+        id="reason"
+        class="form-control mb-3"
+        rows="2"
+        [formControl]="reason"
+        [class.is-invalid]="reason.invalid && reason.touched"
+      ></textarea>
+      <button class="btn btn-success me-2" (click)="decide(true)">Approve</button>
+      <button class="btn btn-danger me-2" (click)="decide(false)">Reject</button>
+      <button class="btn btn-link" (click)="selected.set(null)">Cancel</button>
+    </div>
+  </div>
+}

@@ -25,12 +25,18 @@ export class AuthService {
     return this.currentUser()?.roles.includes('ADMIN') ?? false;
   }
 
+  isAdvisor(): boolean {
+    return this.currentUser()?.roles.includes('ADVISOR') ?? false;
+  }
+
   isCustomer(): boolean {
     return this.currentUser()?.roles.includes('CUSTOMER') ?? false;
   }
 
   getDefaultRoute(): string {
-    return this.isAdmin() ? '/customers' : '/accounts';
+    if (this.isAdmin()) return '/customers';
+    if (this.isAdvisor()) return '/advisor/credits';
+    return '/accounts';
   }
 
   private readUser(): AppUser | null {
