@@ -4,7 +4,10 @@ import com.ebanking.chat_service.services.ChatService;
 
 import jakarta.annotation.PreDestroy;
 
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 
@@ -48,17 +51,69 @@ public class DiscordCommandListener extends ListenerAdapter {
             case "ask" -> ask(event);
             case "link" -> bank(event, () -> credits.link(
                     event.getUser().getId(), event.getOption("code", OptionMapping::getAsString)));
-            case "credit" -> bank(event, () -> credits.submit(
-                    event.getUser().getId(),
-                    event.getOption("amount", OptionMapping::getAsDouble),
-                    event.getOption("months", OptionMapping::getAsInt)));
+            case "credit" -> recap(event);
             case "status" -> bank(event, () -> credits.status(event.getUser().getId()));
             default -> {
             }
         }
     }
 
-    // /link, /credit and /status: run an MCP call off the Discord thread and show its text, only to the user.
+    // /credit only shows a recap with two buttons: nothing is submitted until the user presses Confirm.
+    // The button ids carry everything needed (and who may press), so the bot keeps no state:
+    // an abandoned recap simply stays unanswered and creates no request.
+    private void recap(SlashCommandInteractionEvent event) {
+        double amount = event.getOption("amount", OptionMapping::getAsDouble);
+        int months = event.getOption("months", OptionMapping::getAsInt);
+
+        if (amount < 1 || months < 1 || months > 360) {
+            event.reply("The amount must be at least 1 and the duration between 1 and 360 months.")
+                    .setEphemeral(true).queue();
+            return;
+        }
+        String user = event.getUser().getId();
+
+        event.reply("Please confirm your credit request:\n**" + amount + " MAD** over **" + months + " months**.")
+                .setEphemeral(true)
+                .addComponents(ActionRow.of(
+                        Button.success("credit-confirm:" + user + ":" + amount + ":" + months, "Confirm"),
+                        Button.danger("credit-cancel:" + user, "Cancel")))
+                .queue();
+    }
+
+    @Override
+    public void onButtonInteraction(ButtonInteractionEvent event) {
+        String[] id = event.getComponentId().split(":");
+
+        if (!id[0].startsWith("credit-")) {
+            return;
+        }
+        if (!event.getUser().getId().equals(id[1])) {
+            event.reply("This confirmation belongs to someone else.").setEphemeral(true).queue();
+            return;
+        }
+        if (id[0].equals("credit-cancel")) {
+            event.editMessage("Request cancelled. Nothing was submitted.")
+                    .setComponents(Collections.emptyList()).queue();
+            return;
+        }
+        double amount = Double.parseDouble(id[2]);
+        int months = Integer.parseInt(id[3]);
+
+        // The buttons disappear at once, so a double click cannot submit twice.
+        event.editMessage("Submitting your request...")
+                .setComponents(Collections.emptyList())
+                .queue(hook -> executor.execute(() -> {
+                    String reply;
+                    try {
+                        reply = credits.submit(id[1], amount, months);
+                    } catch (Exception ex) {
+                        reply = "The banking service is unavailable. Nothing was submitted, please try again later.";
+                    }
+                    hook.editOriginal(reply).queue();
+                }));
+    }
+
+    // /link and /status: run an MCP call off the Discord thread and show its text, only to the user.
     private void bank(SlashCommandInteractionEvent event, java.util.function.Supplier<String> call) {
         event.deferReply(true).queue(hook -> executor.execute(() -> {
             String reply;
