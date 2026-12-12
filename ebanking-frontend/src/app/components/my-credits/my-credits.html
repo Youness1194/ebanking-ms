@@ -14,6 +14,20 @@
   </div>
 }
 
+@if (notifications().length) {
+  <div class="card shadow-sm mb-4" data-testid="notifications">
+    <div class="card-header bg-dark text-white"><i class="bi bi-bell me-2"></i>Notifications</div>
+    <ul class="list-group list-group-flush">
+      @for (n of notifications(); track n.createdAt + n.reference) {
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ n.message }}</span>
+          <small class="text-muted ms-3 text-nowrap">{{ n.createdAt | date: 'short' }}</small>
+        </li>
+      }
+    </ul>
+  </div>
+}
+
 <div class="card shadow-sm mb-4">
   <div class="card-header bg-dark text-white"><i class="bi bi-plus-circle me-2"></i>New request</div>
   <div class="card-body">

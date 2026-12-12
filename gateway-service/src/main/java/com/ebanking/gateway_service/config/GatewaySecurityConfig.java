@@ -101,7 +101,8 @@ public class GatewaySecurityConfig {
                                                                 "/v3/api-docs/**",
                                                                 "/docs/customer/**",
                                                                 "/docs/account/**",
-                                                                "/docs/credit/**")
+                                                                "/docs/credit/**",
+                                                                "/docs/notification/**")
                                                 .permitAll()
 
                                                 .pathMatchers(
@@ -111,7 +112,8 @@ public class GatewaySecurityConfig {
                                                 .pathMatchers(
                                                                 "/api/customers/**",
                                                                 "/api/accounts/**",
-                                                                "/api/credits/**")
+                                                                "/api/credits/**",
+                                                                "/api/notifications/**")
                                                 .authenticated()
 						.pathMatchers(
                                                                 HttpMethod.POST,

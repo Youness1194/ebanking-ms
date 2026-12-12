@@ -4,6 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 
 import { CreditService } from '../../services/credit.service';
 import { CreditRequest } from '../../models/credit.model';
+import { NotificationService } from '../../services/notification.service';
+import { AppNotification } from '../../models/notification.model';
 
 @Component({
   selector: 'app-my-credits',
@@ -12,8 +14,10 @@ import { CreditRequest } from '../../models/credit.model';
 })
 export class MyCredits implements OnInit {
   private creditService = inject(CreditService);
+  private notificationService = inject(NotificationService);
 
   credits = signal<CreditRequest[]>([]);
+  notifications = signal<AppNotification[]>([]);
   errorMessage = signal('');
   successMessage = signal('');
   submitting = signal(false);
@@ -31,6 +35,10 @@ export class MyCredits implements OnInit {
   }
 
   load() {
+    // A failed notification call is not worth an error banner: the table below shows the same status.
+    this.notificationService.getMine().subscribe({
+      next: (data) => this.notifications.set(data),
+    });
     this.creditService.getMine().subscribe({
       next: (data) => this.credits.set(data),
       error: () => this.errorMessage.set('Failed to load your credit requests'),

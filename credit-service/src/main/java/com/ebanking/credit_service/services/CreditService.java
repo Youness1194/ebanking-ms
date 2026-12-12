@@ -3,10 +3,12 @@ package com.ebanking.credit_service.services;
 import com.ebanking.credit_service.dtos.CreditRequestDTO;
 import com.ebanking.credit_service.dtos.CreditStatsDTO;
 import com.ebanking.credit_service.entities.CreditRequest;
+import com.ebanking.credit_service.events.CreditEvent;
 import com.ebanking.credit_service.entities.CreditRequest.Channel;
 import com.ebanking.credit_service.entities.CreditRequest.Status;
 import com.ebanking.credit_service.repositories.CreditRequestRepository;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,15 +29,18 @@ import java.util.OptionalDouble;
 public class CreditService {
 
     private final CreditRequestRepository repository;
+    private final ApplicationEventPublisher events;
 
-    public CreditService(CreditRequestRepository repository) {
+    public CreditService(CreditRequestRepository repository, ApplicationEventPublisher events) {
         this.repository = repository;
+        this.events = events;
     }
 
     @Transactional
     public CreditRequestDTO submit(Long customerId, BigDecimal amount, int durationMonths, Channel channel) {
-        return CreditRequestDTO.from(
-                repository.save(new CreditRequest(customerId, amount, durationMonths, channel)));
+        CreditRequest saved = repository.save(new CreditRequest(customerId, amount, durationMonths, channel));
+        events.publishEvent(CreditEvent.of(CreditEvent.Type.SUBMITTED, saved));
+        return CreditRequestDTO.from(saved);
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +66,9 @@ public class CreditService {
     public CreditRequestDTO decide(String reference, boolean approved, String reason, String advisor) {
         CreditRequest request = find(reference);
         request.decide(approved, reason, advisor);
-        return CreditRequestDTO.from(repository.save(request));
+        CreditRequest saved = repository.save(request);
+        events.publishEvent(CreditEvent.of(CreditEvent.Type.DECIDED, saved));
+        return CreditRequestDTO.from(saved);
     }
 
     // ponytail: loads the period's rows and counts in memory, fine for thousands; move to GROUP BY if it grows.
